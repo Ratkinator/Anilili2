@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Anilili</string>
+    <string name="title_activity_main">Anilili</string>
+    <string name="package_name">com.ratkinator.anilili</string>
+    <string name="custom_url_scheme">com.ratkinator.anilili</string>
+</resources>
