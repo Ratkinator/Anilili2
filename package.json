@@ -1,0 +1,25 @@
+{
+  "name": "anilili",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Anilili Android app wrapper",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "desktop": "electron .",
+    "server": "node server.js",
+    "android:sync": "cap sync android",
+    "android:open": "cap open android",
+    "android:studio": "cmd /c OpenInAndroidStudio.bat"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3",
+    "electron": "^45.0.0",
+    "serve": "^14.2.4",
+    "typescript": "^7.0.2"
+  }
+}

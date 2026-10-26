@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#121318" />
+  <title>Anilili — Anime Streaming</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="android-app">
+    <!-- Top Bar (Lowered & with polished brand logo) -->
+    <header class="android-topbar" id="appTopbar">
+      <div class="topbar-left">
+        <a class="brand-logo" href="#" id="brandLogo">
+          <div class="brand-mark-box">
+            <svg viewBox="0 0 24 24"><path d="m6 4 14 8-14 8V4z"/></svg>
+          </div>
+          <div class="brand-title-wrap">
+            <span class="brand-title">Ani<span class="brand-accent">lili</span></span>
+            <span class="brand-badge-tag">STREAM</span>
+          </div>
+        </a>
+        <h1 class="topbar-page-title hidden" id="topbarPageTitle">Genres</h1>
+      </div>
+      <div class="topbar-right">
+        <button class="topbar-icon-btn" id="searchBtn" aria-label="Search anime">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+        <button class="topbar-icon-btn notif-btn" id="notifBtn" aria-label="Notifications">
+          <svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+          <span class="notif-badge" id="notifBadge">7</span>
+        </button>
+        <button class="topbar-icon-btn" id="settingsBtn" aria-label="Settings">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.8 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.8-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.8-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.8 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Viewport -->
+    <main class="android-viewport" id="viewport">
+      
+      <!-- 1. HOME VIEW -->
+      <section class="view-panel" id="homeView">
+        <!-- Spotlight Hero (Cinematic Mobile Banner) -->
+        <div class="home-hero" id="homeHero">
+          <div class="hero-backdrop" id="heroBackdrop"></div>
+          <div class="hero-gradient-overlay"></div>
+          <div class="hero-bottom-info">
+            <h2 class="hero-anime-title" id="heroAnimeTitle">Loading Spotlight...</h2>
+            <p class="hero-anime-genres" id="heroAnimeGenres">Action, Fantasy</p>
+            <div class="hero-actions-row">
+              <button class="btn-play-red" id="heroPlayBtn">
+                <svg viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></svg> Play
+              </button>
+              <button class="btn-pill-dark" id="heroBookmarkBtn">
+                <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> <span id="heroBookmarkText">My List</span>
+              </button>
+            </div>
+            <div class="hero-pagination-dots" id="heroDots">
+              <span class="dot active"></span>
+              <span class="dot"></span>
+              <span class="dot"></span>
+              <span class="dot"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="home-sections-wrap">
+          <!-- Continue Watching Carousel (STRICTLY HIDDEN when empty) -->
+          <section class="content-section hidden" id="continueSection">
+            <div class="section-header">
+              <h3>Continue Watching</h3>
+              <button class="see-all-link" id="continueSeeAll">See all</button>
+            </div>
+            <div class="horizontal-scroll-row" id="continueRow"></div>
+          </section>
+
+          <!-- Trending Now -->
+          <section class="content-section">
+            <div class="section-header">
+              <h3>Trending Now</h3>
+              <button class="see-all-link" data-genre-jump="All">See all</button>
+            </div>
+            <div class="horizontal-scroll-row" id="trendingRow"></div>
+          </section>
+
+          <!-- Latest Episodes -->
+          <section class="content-section">
+            <div class="section-header">
+              <h3>Latest Episodes</h3>
+              <button class="see-all-link" id="scheduleShortcut">Schedule</button>
+            </div>
+            <div class="horizontal-scroll-row" id="latestRow"></div>
+          </section>
+
+          <!-- Top 10 -->
+          <section class="content-section">
+            <div class="section-header">
+              <h3>Top 10 Today</h3>
+              <div class="mini-segmented" id="top10Tabs">
+                <button class="active" data-rank="trending">Trending</button>
+                <button data-rank="score">Score</button>
+                <button data-rank="popular">Popular</button>
+              </div>
+            </div>
+            <div class="top-ranking-row" id="top10Row"></div>
+          </section>
+
+          <!-- Top Airing -->
+          <section class="content-section">
+            <div class="section-header">
+              <h3>Top Airing</h3>
+              <button class="see-all-link" data-genre-jump="All">See all</button>
+            </div>
+            <div class="horizontal-scroll-row" id="airingRow"></div>
+          </section>
+
+          <!-- Most Popular -->
+          <section class="content-section">
+            <div class="section-header">
+              <h3>All-Time Popular</h3>
+              <button class="see-all-link" data-genre-jump="All">See all</button>
+            </div>
+            <div class="horizontal-scroll-row" id="popularRow"></div>
+          </section>
+
+          <!-- Anime Movies -->
+          <section class="content-section">
+            <div class="section-header">
+              <h3>Anime Movies</h3>
+              <button class="see-all-link" data-genre-jump="Movie">See all</button>
+            </div>
+            <div class="horizontal-scroll-row" id="moviesRow"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- 2. GENRES VIEW (Screenshot 3 Style) -->
+      <section class="view-panel hidden" id="genresView">
+        <div class="genres-grid" id="genresGrid"></div>
+
+        <!-- Genre Catalog Sub-view -->
+        <div class="genre-catalog-subview hidden" id="genreCatalogView">
+          <div class="catalog-top-nav">
+            <button class="back-link-btn" id="catalogBackBtn">
+              <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg> All Genres
+            </button>
+            <select class="android-select" id="catalogSort">
+              <option value="TRENDING_DESC">Trending</option>
+              <option value="SCORE_DESC">Score</option>
+              <option value="POPULARITY_DESC">Popular</option>
+              <option value="START_DATE_DESC">Newest</option>
+            </select>
+          </div>
+          <h2 class="catalog-genre-title" id="catalogGenreTitle">Action Anime</h2>
+          <div class="three-col-grid" id="genreCatalogGrid"></div>
+        </div>
+      </section>
+
+      <!-- 3. SCHEDULE VIEW (Screenshot 4 Style) -->
+      <section class="view-panel hidden" id="scheduleView">
+        <div class="schedule-days-bar" id="scheduleDaysBar"></div>
+        <div class="schedule-items-list" id="scheduleItemsList"></div>
+      </section>
+
+      <!-- 4. MY LIST VIEW (Screenshot 5 Style) -->
+      <section class="view-panel hidden" id="myListView">
+        <div class="filter-pills-bar" id="myListFilterBar">
+          <button class="filter-pill active" data-filter="all">All</button>
+          <button class="filter-pill" data-filter="watching">Watching</button>
+          <button class="filter-pill" data-filter="onhold">On hold</button>
+          <button class="filter-pill" data-filter="planning">Plan to watch</button>
+          <button class="filter-pill" data-filter="completed">Completed</button>
+        </div>
+
+        <!-- Continue Watching Sub-Section (Hidden if empty) -->
+        <div class="mylist-continue-wrap hidden" id="myListContinueWrap">
+          <div class="section-header">
+            <h3>Continue Watching</h3>
+            <button class="see-all-link" id="myListSeeAllBtn">See all</button>
+          </div>
+          <div class="horizontal-scroll-row" id="myListContinueRow"></div>
+        </div>
+
+        <!-- 3-Column Saved Grid -->
+        <div class="mylist-grid-wrap">
+          <div class="three-col-grid" id="myListGrid"></div>
+          <div class="empty-state-card hidden" id="myListEmpty">
+            <div class="empty-icon-circle">
+              <svg viewBox="0 0 24 24"><path d="M5 4h14v17l-7-4-7 4z"/><path d="M9 8h6"/></svg>
+            </div>
+            <strong>Your list is empty</strong>
+            <p>Tap "+ My List" on any anime to track and watch it here.</p>
+            <button class="btn-play-red" id="exploreFromEmptyBtn" style="margin-top:14px;max-width:200px;">Explore Anime</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. PROFILE ("ME") VIEW -->
+      <section class="view-panel hidden" id="profileView">
+        <div class="profile-header-card">
+          <div class="profile-avatar-wrap">
+            <div class="profile-avatar-circle" id="profileAvatarCircle">M</div>
+          </div>
+          <div class="profile-info-text">
+            <h2 id="profileName">OtakuMaster</h2>
+            <p id="profileMotto">Anime lover · Streaming on Android</p>
+          </div>
+          <button class="edit-profile-btn" id="openEditProfile">
+            <svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          </button>
+        </div>
+
+        <div class="profile-stats-grid">
+          <div class="stat-box">
+            <strong id="statWatchCount">0</strong>
+            <span>Watched</span>
+          </div>
+          <div class="stat-box">
+            <strong id="statSavedCount">0</strong>
+            <span>My List</span>
+          </div>
+          <div class="stat-box">
+            <strong id="statWatchHours">0.0h</strong>
+            <span>Watch Time</span>
+          </div>
+        </div>
+
+        <div class="settings-list-group">
+          <h4>Preferences</h4>
+
+          <div class="settings-item-row">
+            <div>
+              <strong>Anime Title Language</strong>
+              <small>English vs Romaji naming</small>
+            </div>
+            <select class="android-select-small" id="settingTitleLang">
+              <option value="english">English</option>
+              <option value="romaji">Romaji</option>
+            </select>
+          </div>
+
+          <div class="settings-item-row">
+            <div>
+              <strong>Streaming Quality</strong>
+              <small>Default video playback</small>
+            </div>
+            <select class="android-select-small" id="settingVideoQuality">
+              <option value="1080p">1080p Full HD</option>
+              <option value="720p">720p HD</option>
+              <option value="480p">480p</option>
+              <option value="auto">Auto</option>
+            </select>
+          </div>
+
+          <div class="settings-item-row">
+            <div>
+              <strong>Audio Track</strong>
+              <small>Subbed (JP) vs Dubbed (EN)</small>
+            </div>
+            <select class="android-select-small" id="settingAudioTrack">
+              <option value="sub">Subtitled (JP)</option>
+              <option value="dub">Dubbed (EN)</option>
+            </select>
+          </div>
+
+          <h4>Data & Storage</h4>
+
+          <div class="settings-item-row">
+            <div>
+              <strong>Clear Watch History</strong>
+              <small>Remove all watched records</small>
+            </div>
+            <button class="btn-text-danger" id="clearHistoryBtn">Clear</button>
+          </div>
+
+          <div class="settings-item-row">
+            <div>
+              <strong>Refresh AniList Cache</strong>
+              <small>Fetch fresh live catalog</small>
+            </div>
+            <button class="btn-pill-dark-sm" id="clearCacheBtn">Refresh</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. ANIME DETAIL SCREEN (Screenshot 1 Style) -->
+      <section class="detail-screen hidden" id="animeDetailScreen">
+        <div class="detail-top-nav">
+          <button class="circle-icon-btn" id="detailBackBtn" aria-label="Go back">
+            <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <div class="detail-top-actions">
+            <button class="circle-icon-btn" id="detailBookmarkBtn" aria-label="Bookmark">
+              <svg viewBox="0 0 24 24"><path d="M5 4h14v17l-7-4-7 4z"/></svg>
+            </button>
+            <button class="circle-icon-btn" id="detailShareBtn" aria-label="Share">
+              <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="detail-backdrop-art" id="detailBackdrop"></div>
+        <div class="detail-backdrop-shade"></div>
+
+        <div class="detail-scrollable-content">
+          <div class="detail-meta-header">
+            <h1 class="detail-title" id="detailTitle">Anime Title</h1>
+            
+            <!-- Metadata Chips including Status (Airing, Finished Airing, Coming Soon) -->
+            <div class="detail-chips-row">
+              <span class="detail-rating-chip" id="detailScore"><svg viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.3-6.2 3.3 1.2-6.8-5-4.9 6.9-1z"/></svg> 8.5</span>
+              <span class="detail-year" id="detailYear">2026</span>
+              <span class="badge-tag-outline" id="detailFormat">TV</span>
+              <span class="badge-tag-status" id="detailStatus">Airing</span>
+              <span class="badge-tag-green" id="detailCc">cc 12</span>
+            </div>
+
+            <!-- Action Buttons: Play (Red) & Download (Bordered) -->
+            <div class="detail-buttons-row">
+              <button class="btn-play-red-large" id="detailPlayBtn">
+                <svg viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></svg> Play
+              </button>
+              <button class="btn-download-dark" id="detailDownloadBtn">
+                <svg viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg> Download
+              </button>
+            </div>
+
+            <!-- Genre Capsules -->
+            <div class="detail-genre-capsules" id="detailGenres"></div>
+
+            <!-- Synopsis -->
+            <p class="detail-synopsis-text" id="detailSynopsis"></p>
+            <button class="view-more-btn" id="synopsisToggleBtn">View more</button>
+
+            <!-- Rate This Anime -->
+            <div class="rate-anime-section">
+              <h4>Rate this anime</h4>
+              <div class="rating-stars-row" id="ratingStars">
+                <span>☆</span><span>☆</span><span>☆</span><span>☆</span><span>☆</span>
+                <span>☆</span><span>☆</span><span>☆</span><span>☆</span><span>☆</span>
+              </div>
+            </div>
+
+            <!-- Episodes Section (With One Piece 1000+ support & range selector) -->
+            <div class="detail-episodes-section">
+              <div class="episodes-title-bar">
+                <h3>Episodes (<span id="totalEpDisplay">--</span>)</h3>
+                <div class="episode-search-box">
+                  <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                  <input type="text" id="episodeSearchInput" placeholder="Search episode">
+                </div>
+              </div>
+
+              <!-- Episode Range & Jump Controls (for long-running shows like One Piece) -->
+              <div class="episodes-toolbar-row" id="episodeToolbarRow">
+                <select class="android-select-small" id="episodeRangeSelect">
+                  <option value="0">Episodes 1 - 50</option>
+                </select>
+                <div class="jump-ep-box">
+                  <input type="number" id="jumpEpInput" placeholder="Ep #" min="1">
+                  <button class="btn-jump-go" id="jumpEpBtn">Go</button>
+                </div>
+              </div>
+
+              <!-- Horizontal Episode Cards -->
+              <div class="horizontal-scroll-row" id="detailEpisodesRow"></div>
+            </div>
+
+            <!-- Tabs: More Like This (Red underline indicator) -->
+            <div class="detail-subtabs-row">
+              <button class="subtab-item active">More like this</button>
+              <button class="subtab-item" id="detailTrailerTabBtn">Trailer</button>
+            </div>
+
+            <!-- Recommended Grid (3 columns) -->
+            <div class="recommended-section">
+              <h4>Recommended</h4>
+              <div class="three-col-grid" id="detailRecsGrid"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Native Android Bottom Navigation (Elevated slightly) -->
+    <nav class="android-bottom-bar" id="bottomNav">
+      <button class="nav-btn active" data-nav="Home" aria-label="Home">
+        <div class="nav-icon-pill">
+          <svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+        </div>
+        <span>Home</span>
+      </button>
+
+      <button class="nav-btn" data-nav="Genres" aria-label="Genres">
+        <div class="nav-icon-pill">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+        </div>
+        <span>Genres</span>
+      </button>
+
+      <button class="nav-btn" data-nav="Schedule" aria-label="Schedule">
+        <div class="nav-icon-pill">
+          <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+        </div>
+        <span>Schedule</span>
+      </button>
+
+      <button class="nav-btn" data-nav="My List" aria-label="My List">
+        <div class="nav-icon-pill">
+          <svg viewBox="0 0 24 24"><path d="M5 4h14v17l-7-4-7 4z"/></svg>
+        </div>
+        <span>My List</span>
+      </button>
+
+      <button class="nav-btn" data-nav="Profile" aria-label="Profile">
+        <div class="nav-icon-pill">
+          <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <span>Profile</span>
+      </button>
+    </nav>
+
+    <!-- Sleek Compact Mobile Streaming Video Player Modal with Animepahe API Integration -->
+    <div class="player-overlay hidden" id="videoPlayerModal">
+      <!-- Player Top Bar -->
+      <div class="player-top-header">
+        <button class="player-icon-btn" id="closePlayerBtn" aria-label="Close player">
+          <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <div class="player-title-box">
+          <h4 id="playerAnimeTitle">Anime Title</h4>
+          <span id="playerEpTitle">Episode 1</span>
+        </div>
+        <div class="player-header-right">
+          <span class="player-badge-pill" id="playerQualityBadge">Server 1</span>
+        </div>
+      </div>
+
+      <!-- 16:9 Cinematic Video Viewport -->
+      <div class="player-viewport" id="playerViewport">
+        <video id="anililiVideo" class="player-native-video" playsinline preload="metadata"></video>
+        <iframe id="trailerIframe" class="player-trailer-frame hidden" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>
+        
+        <!-- Touch Controls Overlay -->
+        <div class="player-controls-overlay" id="playerOverlay">
+          <div class="player-center-controls">
+            <button class="player-ctrl-btn" id="rewind10Btn" aria-label="Rewind 10s">
+              <svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.3 0 6 2.7 6 6s-2.7 6-6 6-6-2.7-6-6H4c0 4.4 3.6 8 8 8s8-3.6 8-8-3.6-8-8-8z"/><text x="12" y="15" font-size="7" text-anchor="middle" font-weight="bold" fill="currentColor">10</text></svg>
+            </button>
+            <button class="player-play-btn" id="playerPlayPauseBtn" aria-label="Play or Pause">
+              <svg id="playIconSvg" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></svg>
+              <svg id="pauseIconSvg" class="hidden" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+            </button>
+            <button class="player-ctrl-btn" id="forward10Btn" aria-label="Forward 10s">
+              <svg viewBox="0 0 24 24"><path d="M12 5V1l5 5-5 5V7c-3.3 0-6 2.7-6 6s2.7 6 6 6 6-2.7 6-6h2c0 4.4-3.6 8-8 8s-8-3.6-8-8 3.6-8 8-8z"/><text x="12" y="15" font-size="7" text-anchor="middle" font-weight="bold" fill="currentColor">10</text></svg>
+            </button>
+          </div>
+
+          <!-- Bottom Scrubber & Time Bar -->
+          <div class="player-time-bar">
+            <span class="player-time-text" id="currentTimeText">00:00</span>
+            <div class="player-scrubber-track">
+              <input type="range" id="videoScrubber" min="0" max="100" value="0" step="0.1">
+            </div>
+            <span class="player-time-text" id="durationText">00:00</span>
+            <button class="player-icon-btn-small" id="fullscreenBtn" aria-label="Fullscreen">
+              <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Player Controls Drawer -->
+      <div class="player-drawer">
+        <!-- Server & Audio Selector Row (Includes Animepahe API Server) -->
+        <div class="player-options-row">
+          <div class="pill-options-group">
+            <button class="player-pill-opt active" data-server="anixo">Server 1</button>
+            <button class="player-pill-opt" data-server="megavid">Server 2</button>
+            <button class="player-pill-opt" data-server="megaplay">Server 3</button>
+            <button class="player-pill-opt" data-server="trailer" id="playerTrailerBtn">Trailer</button>
+          </div>
+          <div class="pill-options-group">
+            <button class="player-subdub-btn active" id="playerSubDubBtn">SUB</button>
+          </div>
+        </div>
+
+        <!-- Now Watching Banner with Next Episode Action -->
+        <div class="player-now-watching-card">
+          <div class="now-watching-left">
+            <span class="now-watching-kicker">NOW STREAMING · SERVER 1</span>
+            <h3 id="drawerEpTitle">Episode 1</h3>
+          </div>
+          <button class="btn-next-ep-red" id="drawerNextEpBtn">
+            Next Ep <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+
+        <!-- Episodes Selector Grid -->
+        <div class="player-episodes-wrap">
+          <h4>Jump to Episode</h4>
+          <div class="player-episodes-carousel" id="playerEpisodesCarousel"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Search Dialog (Auto-closes when result is clicked!) -->
+    <div class="search-overlay-dialog hidden" id="searchOverlay">
+      <div class="search-top-input-bar">
+        <button class="circle-icon-btn-sm" id="closeSearchBtn">←</button>
+        <div class="search-field">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" id="liveSearchInput" placeholder="Search anime, characters, genres..." autocomplete="off">
+        </div>
+      </div>
+      <div class="search-quick-tags" id="searchTags">
+        <span class="search-tag" data-tag="One Piece">One Piece</span>
+        <span class="search-tag" data-tag="Action">Action</span>
+        <span class="search-tag" data-tag="Romance">Romance</span>
+        <span class="search-tag" data-tag="Fantasy">Fantasy</span>
+        <span class="search-tag" data-tag="Isekai">Isekai</span>
+        <span class="search-tag" data-tag="Comedy">Comedy</span>
+      </div>
+      <div class="search-results-list" id="searchResultsList"></div>
+    </div>
+
+    <!-- Profile Edit Sheet -->
+    <div class="bottom-sheet-backdrop hidden" id="profileSheet">
+      <div class="bottom-sheet-card">
+        <div class="sheet-header">
+          <h3>Edit Profile</h3>
+          <button class="circle-icon-btn-sm" id="closeProfileSheet">✕</button>
+        </div>
+        <div class="sheet-body">
+          <label>Display Name</label>
+          <input type="text" id="editUsername" class="android-input">
+          <label>Bio / Motto</label>
+          <input type="text" id="editBio" class="android-input">
+          <button class="btn-play-red" id="saveProfileBtn" style="width:100%;margin-top:16px;">Save Changes</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="android-toast" id="toast" role="status"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
