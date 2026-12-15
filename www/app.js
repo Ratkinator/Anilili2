@@ -1589,23 +1589,46 @@
     const list = document.getElementById('qsServerList');
     if (!list) return;
 
+    // Existing legacy nodes remain selectable. The directory below is informational
+    // until a provider offers a verified, authorised playback/embedding integration.
     const servers = [
-      { key: 'anixo', label: 'Backup Server 1', tag: 'Web' },
-      { key: 'anikoto', label: 'Backup Server 2' },
-      { key: 'megaplay', label: 'Backup Server 3' },
-      { key: 'animepahe', label: 'Backup Server 4' }
+      { key: 'anixo', label: 'Legacy: AniXo', tag: 'Existing' },
+      { key: 'anikoto', label: 'Legacy: Anikoto', tag: 'Existing' },
+      { key: 'megaplay', label: 'Legacy: MegaPlay', tag: 'Existing' },
+      { key: 'animepahe', label: 'Legacy: AnimePahe', tag: 'Existing' }
     ];
 
-    list.innerHTML = servers.map(s => {
+    const directory = [
+      'AnimePahe', 'Miruro', 'Re:Anime', 'Re:Anime Alt', 'Re:Anime Alt 2',
+      'AniHQ', 'AnimeNana', 'AnimeParadise', 'AnimeSilo', 'AnimeNoSub',
+      'AniZone', 'Gotaku', 'Gotaku 2', 'Gotaku 3', 'WcoFun', 'WcoFun Alt', 'Allwish'
+    ];
+
+    const legacyHtml = servers.map(s => {
       const isActive = (s.key === activeServer) || (!activeServer && s.key === 'anixo');
       return `
-        <div class="qs-row ${isActive ? 'active' : ''}" data-server-choice="${s.key}">
+        <div class="qs-row ${isActive ? 'active' : ''}" data-server-choice="${s.key}" data-provider-available="true">
           <span class="qs-check-mark">✓</span>
           <span class="qs-label">${s.label}</span>
           ${s.tag ? `<span class="qs-pill-tag">${s.tag}</span>` : ''}
         </div>
       `;
     }).join('');
+
+    const directoryHtml = directory.map(name => `
+      <div class="qs-row" data-provider-available="false" aria-disabled="true" title="Not connected — playback has not been verified">
+        <span class="qs-check-mark"></span>
+        <span class="qs-label">${name}</span>
+        <span class="qs-pill-tag">Not connected</span>
+      </div>
+    `).join('');
+
+    list.innerHTML = `
+      <div class="qs-provider-group-label">CURRENT LEGACY NODES</div>
+      ${legacyHtml}
+      <div class="qs-provider-group-label">REQUESTED PROVIDERS · NOT CONNECTED</div>
+      ${directoryHtml}
+    `;
   }
 
   function openVideoPlayer(anime, ep = 1, forceTrailer = false, server = 'anixo', resumeTime = null) {
@@ -3019,7 +3042,12 @@
     // Server Selection click handler (Right Column, Image 2)
     document.getElementById('qsServerList')?.addEventListener('click', (e) => {
       const row = e.target.closest('.qs-row');
-      if (!row || !state.activePlaying?.anime) return;
+      if (!row) return;
+      if (row.dataset.providerAvailable === 'false') {
+        showToast('This provider is listed but not connected or verified yet.');
+        return;
+      }
+      if (!state.activePlaying?.anime) return;
       const srvChoice = row.dataset.serverChoice;
       document.querySelectorAll('#qsServerList .qs-row').forEach(r => {
         r.classList.toggle('active', r === row);
