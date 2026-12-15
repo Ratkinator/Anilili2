@@ -2124,6 +2124,30 @@ button {
   letter-spacing: -0.2px;
 }
 
+
+#qsServerList {
+  max-height: 52vh;
+  overflow-y: auto;
+  padding-right: 5px;
+}
+
+.qs-provider-group-label {
+  margin: 8px 0 2px;
+  color: #777f91;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+}
+
+.qs-row[data-provider-available="false"] {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.qs-row[data-provider-available="false"]:hover {
+  color: #8f95a5;
+}
+
 .qs-list {
   display: flex;
   flex-direction: column;
