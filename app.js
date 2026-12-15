@@ -318,6 +318,34 @@
     return 'PG-13';
   }
 
+  // Count only episodes that have actually aired. Never invent a 12-episode
+  // list for an ongoing show when AniList has not confirmed released episodes.
+  function getReleasedEpisodeCount(anime) {
+    if (!anime) return 0;
+    const status = String(anime.status || '').toUpperCase();
+    const format = String(anime.format || '').toUpperCase();
+    if (format === 'MOVIE') return status === 'NOT_YET_RELEASED' ? 0 : 1;
+
+    const airingEpisode = Number(anime.nextAiringEpisode?.episode || 0);
+    const streamingEpisodes = Array.isArray(anime.streamingEpisodes) ? anime.streamingEpisodes : [];
+    const parsedStreamingNumbers = streamingEpisodes.map(se => {
+      const match = String(se?.title || '').match(/Episode\\s+(\\d+)/i) || String(se?.title || '').match(/#(\\d+)/i);
+      return match ? Number(match[1]) : 0;
+    }).filter(n => n > 0);
+    const streamingCount = parsedStreamingNumbers.length
+      ? Math.max(...parsedStreamingNumbers)
+      : streamingEpisodes.length;
+
+    if (status === 'NOT_YET_RELEASED') return 0;
+    if (status === 'RELEASING') {
+      if (airingEpisode > 0) return Math.max(0, airingEpisode - 1);
+      return streamingCount;
+    }
+
+    const knownTotal = Number(anime.episodes || 0);
+    return knownTotal > 0 ? knownTotal : streamingCount;
+  }
+
   // Accurately calculate total episodes, strictly matching actual count
   function getTotalEpisodes(anime) {
     if (!anime) return 12;
@@ -1452,9 +1480,16 @@
   function populateEpisodesDrawer(anime, activeEp = 1) {
     const list = document.getElementById('playerDrawerEpisodesList');
     if (!list || !anime) return;
-    const totalEps = anime.episodes || state.activeDetailTotalEps || getTotalEpisodes(anime);
+    const totalEps = getReleasedEpisodeCount(anime);
     const banner = anime.bannerImage || anime.coverImage?.extraLarge || anime.coverImage?.large || '';
-    const mainTitle = getTitle(anime);
+
+    const countEl = document.getElementById('playerEpisodesCount');
+    if (countEl) countEl.textContent = totalEps === 1 ? '1 released episode' : `${totalEps} released episodes`;
+
+    if (totalEps === 0) {
+      list.innerHTML = '<div class="ep-drawer-empty">No released episodes are listed yet.</div>';
+      return;
+    }
 
     const items = [];
     for (let epNum = 1; epNum <= totalEps; epNum++) {
@@ -2373,14 +2408,16 @@
       }
 
       return `
-        <div class="notif-item-native ${item.unread ? 'unread' : ''}" data-notif-id="${item.id}">
+        <div class="notif-item-native ${item.unread ? 'unread' : ''}" data-notif-id="${escapeHtml(item.id)}">
           ${thumbHtml}
           <div class="notif-item-body">
-            <div class="notif-item-head">
-              <span class="notif-item-title">${escapeHtml(item.title)}</span>
+            <div class="notif-item-meta">
+              <span class="notif-kind-pill">${escapeHtml(item.type === 'downloads' ? 'DOWNLOAD' : item.type === 'airing' ? 'NEW EPISODE' : item.type === 'system' ? 'UPDATE' : 'ACTIVITY')}</span>
               <span class="notif-item-time">${escapeHtml(item.time || 'Just now')}</span>
             </div>
-            <div class="notif-item-msg">${escapeHtml(item.message)}</div>
+            <div class="notif-item-title">${escapeHtml(item.title || 'Anilili update')}</div>
+            <div class="notif-item-msg">${escapeHtml(item.message || (item.episode ? `Episode ${item.episode}` : 'Tap to view details'))}</div>
+            ${item.unread ? '<span class="notif-unread-label">NEW</span>' : ''}
           </div>
           <div class="notif-item-arrow">›</div>
         </div>
