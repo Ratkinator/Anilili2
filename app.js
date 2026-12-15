@@ -1356,12 +1356,9 @@
         base = `https://megaplay.buzz/stream/ani/${aniId}/${ep}/${safeLang}`;
       }
     } else if (server === 'anikoto') {
-      // Node 3: Anikoto Core (anikotoapi.site mirror / fast node)
-      if (anime.idMal) {
-        base = `https://megaplay.buzz/stream/mal/${anime.idMal}/${ep}/${safeLang}`;
-      } else {
-        base = `https://megaplay.buzz/stream/ani/${aniId}/${ep}/${safeLang}`;
-      }
+      // Anikoto is an iframe embed provider, not a direct downloadable HLS URL.
+      // Keep download requests on the app's default legacy route instead.
+      base = `https://anixo.buzz/embed/ani/${aniId}/${ep}/${safeLang}?color=%23ee1d2b`;
     } else if (server === 'megavid') {
       // Node 4: MegaVid Media
       base = `https://megavid.buzz/ani/${aniId}/${ep}/${safeLang}?color=%23ee1d2b&autoplay=true`;
@@ -1589,19 +1586,18 @@
     const list = document.getElementById('qsServerList');
     if (!list) return;
 
-    // Existing legacy nodes remain selectable. The directory below is informational
-    // until a provider offers a verified, authorised playback/embedding integration.
+    // Only entries with a real player route are selectable.
     const servers = [
-      { key: 'anixo', label: 'Legacy: AniXo', tag: 'Existing' },
-      { key: 'anikoto', label: 'Legacy: Anikoto', tag: 'Existing' },
-      { key: 'megaplay', label: 'Legacy: MegaPlay', tag: 'Existing' },
-      { key: 'animepahe', label: 'Legacy: AnimePahe', tag: 'Existing' }
+      { key: 'anixo', label: 'AniXo (legacy HLS)', tag: 'Legacy' },
+      { key: 'megaplay', label: 'MegaPlay (legacy HLS)', tag: 'Legacy' },
+      { key: 'anikoto', label: 'Anikoto API Embed', tag: 'API embed' }
     ];
 
     const directory = [
-      'AnimePahe', 'Miruro', 'Re:Anime', 'Re:Anime Alt', 'Re:Anime Alt 2',
+      'AnimePahe (download integration only)', 'Miruro', 'Re:Anime', 'Re:Anime Alt', 'Re:Anime Alt 2',
       'AniHQ', 'AnimeNana', 'AnimeParadise', 'AnimeSilo', 'AnimeNoSub',
-      'AniZone', 'Gotaku', 'Gotaku 2', 'Gotaku 3', 'WcoFun', 'WcoFun Alt', 'Allwish'
+      'AniZone', 'Gotaku', 'Gotaku 2', 'Gotaku 3', 'WcoFun', 'WcoFun Alt', 'Allwish',
+      'ZokoAnime · Geki / Raku / Koto / Dai / Kaze / Su / Zoku'
     ];
 
     const legacyHtml = servers.map(s => {
@@ -1721,11 +1717,48 @@
       video.querySelectorAll('track').forEach(t => t.remove());
 
       const serverNames = {
-        anixo: 'Backup Server 1 (AniXo)',
-        anikoto: 'Backup Server 2 (Anikoto)',
-        megaplay: 'Backup Server 3 (MegaPlay)',
-        animepahe: 'Backup Server 4 (Animepahe)'
+        anixo: 'AniXo legacy',
+        anikoto: 'Anikoto API embed',
+        megaplay: 'MegaPlay legacy'
       };
+
+      if (server === 'anikoto') {
+        showToast('Finding this episode in Anikoto…');
+        const params = new URLSearchParams({
+          action: 'resolve',
+          ani: String(anime.id || ''),
+          mal: String(anime.idMal || ''),
+          ep: String(ep),
+          lang: currentAudio === 'dub' ? 'dub' : 'sub'
+        });
+        fetch(`/api/scrape/anikoto?${params.toString()}`)
+          .then(r => r.json())
+          .then(data => {
+            if (!data?.ok || !data.embedUrl) {
+              throw new Error(data?.error || 'Anikoto embed unavailable for this episode');
+            }
+            if (window.__anililiHls) {
+              window.__anililiHls.destroy();
+              window.__anililiHls = null;
+            }
+            video.pause();
+            video.removeAttribute('src');
+            video.load();
+            video.classList.add('hidden');
+            trailer.classList.remove('hidden');
+            trailer.src = data.embedUrl;
+            const playerOverlay = document.getElementById('playerOverlay');
+            if (playerOverlay) playerOverlay.style.display = 'none';
+            if (resumeBanner) resumeBanner.classList.add('hidden');
+            showToast('Anikoto embed loaded');
+          })
+          .catch(err => {
+            console.warn('Anikoto provider:', err);
+            showToast(err.message || 'Anikoto could not find this episode');
+          });
+        return;
+      }
+
       showToast(`Loading ${serverNames[server] || 'Stream'} HLS...`);
 
       const streamMetaUrl = `/api/stream/meta?server=${server}&ani=${anime.id}&mal=${anime.idMal || ''}&ep=${ep}&lang=${currentAudio}`;
