@@ -186,6 +186,37 @@
     searchTimer: null
   };
 
+  // Keep the native Android activity immersive and landscape while an episode is open.
+  function enterEpisodeDisplayMode() {
+    if (window.AndroidPlayerMode && typeof window.AndroidPlayerMode.setPlayerMode === 'function') {
+      window.AndroidPlayerMode.setPlayerMode(true);
+      return;
+    }
+
+    // Browser fallback; Android uses the native bridge above.
+    const viewport = document.getElementById('playerViewport');
+    if (viewport?.requestFullscreen && !document.fullscreenElement) {
+      viewport.requestFullscreen().catch(() => {});
+    }
+    if (screen.orientation?.lock) {
+      screen.orientation.lock('landscape').catch(() => {});
+    }
+  }
+
+  function exitEpisodeDisplayMode() {
+    if (window.AndroidPlayerMode && typeof window.AndroidPlayerMode.setPlayerMode === 'function') {
+      window.AndroidPlayerMode.setPlayerMode(false);
+      return;
+    }
+
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.().catch(() => {});
+    }
+    if (screen.orientation?.unlock) {
+      screen.orientation.unlock();
+    }
+  }
+
   function loadStorage(key, fallback) {
     try {
       const data = localStorage.getItem(key);
@@ -1593,8 +1624,9 @@
     // Update Server list in Quality & Server Modal (Image 2)
     updateServerListUI(server);
 
-    // Show modal & controls
+    // Show the episode player in immersive landscape on Android.
     modal.classList.remove('hidden');
+    if (!forceTrailer) enterEpisodeDisplayMode();
     showPlayerControls();
 
     const resumeBanner = document.getElementById('playerResumeBanner');
@@ -2636,6 +2668,7 @@
 
     // Close Player
     document.getElementById('closePlayerBtn')?.addEventListener('click', () => {
+      exitEpisodeDisplayMode();
       document.getElementById('videoPlayerModal').classList.add('hidden');
       document.getElementById('playerLockedOverlay')?.classList.add('hidden');
       state.isPlayerLocked = false;
