@@ -1355,9 +1355,8 @@
       } else {
         base = `https://megaplay.buzz/stream/ani/${aniId}/${ep}/${safeLang}`;
       }
-    } else if (server === 'anikoto') {
-      // Anikoto is an iframe embed provider, not a direct downloadable HLS URL.
-      // Keep download requests on the app's default legacy route instead.
+    } else if (server === 'anikoto' || server === 'zokoanime') {
+      // These providers expose player embeds, not direct downloadable media URLs.
       base = `https://anixo.buzz/embed/ani/${aniId}/${ep}/${safeLang}?color=%23ee1d2b`;
     } else if (server === 'megavid') {
       // Node 4: MegaVid Media
@@ -1590,14 +1589,14 @@
     const servers = [
       { key: 'anixo', label: 'AniXo (legacy HLS)', tag: 'Legacy' },
       { key: 'megaplay', label: 'MegaPlay (legacy HLS)', tag: 'Legacy' },
-      { key: 'anikoto', label: 'Anikoto API Embed', tag: 'API embed' }
+      { key: 'anikoto', label: 'Anikoto API Embed', tag: 'API embed' },
+      { key: 'zokoanime', label: 'ZokoAnime Embed', tag: 'Official embed' }
     ];
 
     const directory = [
       'AnimePahe (download integration only)', 'Miruro', 'Re:Anime', 'Re:Anime Alt', 'Re:Anime Alt 2',
       'AniHQ', 'AnimeNana', 'AnimeParadise', 'AnimeSilo', 'AnimeNoSub',
-      'AniZone', 'Gotaku', 'Gotaku 2', 'Gotaku 3', 'WcoFun', 'WcoFun Alt', 'Allwish',
-      'ZokoAnime · Geki / Raku / Koto / Dai / Kaze / Su / Zoku'
+      'AniZone', 'Gotaku', 'Gotaku 2', 'Gotaku 3', 'WcoFun', 'WcoFun Alt', 'Allwish'
     ];
 
     const legacyHtml = servers.map(s => {
@@ -1721,6 +1720,36 @@
         anikoto: 'Anikoto API embed',
         megaplay: 'MegaPlay legacy'
       };
+
+      if (server === 'zokoanime') {
+        const source = anime.idMal ? 'mal' : 'anilist';
+        const sourceId = anime.idMal || anime.id;
+        const track = currentAudio === 'dub' ? 'dub' : 'sub';
+        const params = new URLSearchParams({
+          color: '8b5cf6',
+          autoplay: '1',
+          asi: '1',
+          autonext: '0',
+          resume: '0'
+        });
+        if (savedTime > 5) params.set('time', String(Math.floor(savedTime)));
+        const embedUrl = `https://zokoanime.video/stream/${source}/${sourceId}/${ep}/${track}?${params.toString()}`;
+        if (window.__anililiHls) {
+          window.__anililiHls.destroy();
+          window.__anililiHls = null;
+        }
+        video.pause();
+        video.removeAttribute('src');
+        video.load();
+        video.classList.add('hidden');
+        trailer.classList.remove('hidden');
+        trailer.src = embedUrl;
+        const playerOverlay = document.getElementById('playerOverlay');
+        if (playerOverlay) playerOverlay.style.display = 'none';
+        if (resumeBanner) resumeBanner.classList.add('hidden');
+        showToast('ZokoAnime official embed loaded');
+        return;
+      }
 
       if (server === 'anikoto') {
         showToast('Finding this episode in Anikoto…');
