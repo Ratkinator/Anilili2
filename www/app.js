@@ -1686,6 +1686,7 @@
     const resumeText = document.getElementById('playerResumeText');
 
     if (forceTrailer && anime.trailer?.site === 'youtube' && anime.trailer?.id) {
+      modal.classList.remove('provider-iframe-mode');
       if (window.__anililiHls) {
         window.__anililiHls.destroy();
         window.__anililiHls = null;
@@ -1703,6 +1704,7 @@
       trailer.classList.add('hidden');
       trailer.src = 'about:blank';
       video.classList.remove('hidden');
+      modal.classList.remove('provider-iframe-mode');
       const overlayEl = document.getElementById('playerOverlay');
       if (overlayEl) overlayEl.style.display = 'flex';
       showPlayerControls();
@@ -1744,8 +1746,9 @@
         video.classList.add('hidden');
         trailer.classList.remove('hidden');
         trailer.src = embedUrl;
+        modal.classList.add('provider-iframe-mode');
         const playerOverlay = document.getElementById('playerOverlay');
-        if (playerOverlay) playerOverlay.style.display = 'none';
+        if (playerOverlay) playerOverlay.style.display = 'flex';
         if (resumeBanner) resumeBanner.classList.add('hidden');
         showToast('ZokoAnime official embed loaded');
         return;
@@ -1776,8 +1779,9 @@
             video.classList.add('hidden');
             trailer.classList.remove('hidden');
             trailer.src = data.embedUrl;
+            modal.classList.add('provider-iframe-mode');
             const playerOverlay = document.getElementById('playerOverlay');
-            if (playerOverlay) playerOverlay.style.display = 'none';
+            if (playerOverlay) playerOverlay.style.display = 'flex';
             if (resumeBanner) resumeBanner.classList.add('hidden');
             showToast('Anikoto embed loaded');
           })
