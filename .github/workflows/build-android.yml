@@ -54,6 +54,9 @@ jobs:
       - name: Install JavaScript dependencies
         run: npm ci --ignore-scripts
 
+      - name: Validate JavaScript syntax
+        run: node --check server.js && node --check app.js && node --check www/app.js
+
       - name: Sync Capacitor Android project
         run: npx cap sync android
 
