@@ -329,7 +329,7 @@
     const airingEpisode = Number(anime.nextAiringEpisode?.episode || 0);
     const streamingEpisodes = Array.isArray(anime.streamingEpisodes) ? anime.streamingEpisodes : [];
     const parsedStreamingNumbers = streamingEpisodes.map(se => {
-      const match = String(se?.title || '').match(/Episode\\s+(\\d+)/i) || String(se?.title || '').match(/#(\\d+)/i);
+      const match = String(se?.title || '').match(/Episode\s+(\d+)/i) || String(se?.title || '').match(/#(\d+)/i);
       return match ? Number(match[1]) : 0;
     }).filter(n => n > 0);
     const streamingCount = parsedStreamingNumbers.length
