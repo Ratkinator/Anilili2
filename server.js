@@ -8,6 +8,7 @@ const discordRpc = require('./discord-rpc');
 const PORT = 3400;
 const WWW_ROOT = path.join(__dirname, 'www');
 const APP_ROOT = __dirname;
+const anikotoResponseCache = new Map();
 
 const MIME = {
   '.html': 'text/html',
@@ -363,33 +364,108 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // Scraper API proxy for anikotoapi.site
+  // Anikoto API adapter. The provider documents backend use, so cache responses
+  // locally and never call it directly from the app's browser.
   if (pathname === '/api/scrape/anikoto') {
     const action = urlObj.searchParams.get('action') || 'recent';
-    const id = urlObj.searchParams.get('id');
-    const query = urlObj.searchParams.get('q');
-    let target = 'https://anikotoapi.site/recent-anime?page=1&per_page=10';
-    if (action === 'series' && id) {
-      target = `https://anikotoapi.site/series/${id}`;
-    } else if (action === 'search' && query) {
-      target = `https://anikotoapi.site/search?keyword=${encodeURIComponent(query)}`;
-    }
+    const id = urlObj.searchParams.get('id') || '';
+    const page = Math.min(50, Math.max(1, parseInt(urlObj.searchParams.get('page') || '1', 10) || 1));
+    const perPage = Math.min(60, Math.max(1, parseInt(urlObj.searchParams.get('per_page') || '20', 10) || 20));
+    const ani = urlObj.searchParams.get('ani') || '';
+    const mal = urlObj.searchParams.get('mal') || '';
+    const ep = Math.max(1, parseInt(urlObj.searchParams.get('ep') || '1', 10) || 1);
+    const lang = urlObj.searchParams.get('lang') === 'dub' ? 'dub' : 'sub';
+
+    const sendJson = (status, payload) => {
+      res.writeHead(status, {
+        'Content-Type': 'application/json',
+        'Access-Control-Allow-Origin': '*',
+        'Cache-Control': 'private, max-age=60'
+      });
+      res.end(JSON.stringify(payload));
+    };
+
+    const cachedAnikotoJson = async (target, ttlMs = 5 * 60 * 1000) => {
+      const cached = anikotoResponseCache.get(target);
+      if (cached && cached.expiresAt > Date.now()) return cached.value;
+      const value = await fetchJson(target);
+      if (!value || value.ok === false || value.error) {
+        throw new Error(value?.error || 'Anikoto API returned an unsuccessful response');
+      }
+      anikotoResponseCache.set(target, { value, expiresAt: Date.now() + ttlMs });
+      return value;
+    };
 
     try {
-      const result = await fetchJson(target);
-      res.writeHead(200, {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*'
-      });
-      res.end(JSON.stringify(result));
+      if (action === 'recent') {
+        const result = await cachedAnikotoJson(
+          `https://anikotoapi.site/recent-anime?page=${page}&per_page=${perPage}`,
+          3 * 60 * 1000
+        );
+        return sendJson(200, result);
+      }
+
+      if (action === 'series') {
+        if (!/^\\d+$/.test(id)) return sendJson(400, { ok: false, error: 'A numeric Anikoto series id is required.' });
+        const result = await cachedAnikotoJson(`https://anikotoapi.site/series/${id}`, 10 * 60 * 1000);
+        return sendJson(200, result);
+      }
+
+      if (action === 'resolve') {
+        if (!/^\\d+$/.test(ani) && !/^\\d+$/.test(mal)) {
+          return sendJson(400, { ok: false, error: 'A numeric AniList or MAL id is required.' });
+        }
+
+        // The documented API has no search endpoint. Match against one cached
+        // recent page using its published AniList/MAL identifiers.
+        const recent = await cachedAnikotoJson(
+          'https://anikotoapi.site/recent-anime?page=1&per_page=60',
+          5 * 60 * 1000
+        );
+        const entries = Array.isArray(recent?.data) ? recent.data : [];
+        const match = entries.find(item =>
+          (ani && String(item.ani_id || '') === ani) ||
+          (mal && String(item.mal_id || '') === mal)
+        );
+        if (!match) {
+          return sendJson(404, {
+            ok: false,
+            error: 'This anime is not present in Anikoto’s first recent catalogue page.',
+            provider: 'Anikoto'
+          });
+        }
+
+        const seriesResult = await cachedAnikotoJson(
+          `https://anikotoapi.site/series/${encodeURIComponent(match.id)}`,
+          10 * 60 * 1000
+        );
+        const seriesData = seriesResult?.data || {};
+        const episodes = Array.isArray(seriesData.episodes) ? seriesData.episodes : [];
+        const episode = episodes.find(item => Number(item.number) === ep);
+        const embedUrl = episode?.embed_url?.[lang];
+        if (!embedUrl) {
+          return sendJson(404, { ok: false, error: `Anikoto has no ${lang} embed for episode ${ep}.` });
+        }
+
+        const parsedEmbed = new URL(embedUrl);
+        if (parsedEmbed.protocol !== 'https:' || parsedEmbed.hostname !== 'megaplay.buzz') {
+          return sendJson(502, { ok: false, error: 'Anikoto returned an unrecognised embed host.' });
+        }
+
+        return sendJson(200, {
+          ok: true,
+          provider: 'Anikoto',
+          anime: seriesData.anime || match,
+          episode: { id: episode.id, number: episode.number, title: episode.title },
+          language: lang,
+          embedUrl: parsedEmbed.href
+        });
+      }
+
+      return sendJson(400, { ok: false, error: 'Unsupported Anikoto action. Use recent, series, or resolve.' });
     } catch (err) {
-      res.writeHead(502, {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*'
-      });
-      res.end(JSON.stringify({ error: err.message }));
+      return sendJson(502, { ok: false, error: err.message });
     }
-    return;
   }
 
   // Animepahe Sync Downloader API (supports animepahe-sync-tray architecture)
