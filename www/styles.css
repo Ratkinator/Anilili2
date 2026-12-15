@@ -4349,3 +4349,12 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 @media (prefers-reduced-motion: reduce) {
   .player-hud-circle-btn, .player-center-circle-btn, .player-center-play-btn, .player-bar-action-btn { transition: none; }
 }
+
+
+/* External provider embeds: retain Anilili navigation, hide controls that cannot
+   control a cross-origin iframe. The provider owns playback inside the embed. */
+#videoPlayerModal.provider-iframe-mode .player-center-controls-v2,
+#videoPlayerModal.provider-iframe-mode .player-scrubber-row-v2,
+#videoPlayerModal.provider-iframe-mode #btnPlayerSpeed {
+  display: none !important;
+}
