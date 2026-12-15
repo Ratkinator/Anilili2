@@ -406,13 +406,13 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (action === 'series') {
-        if (!/^\\d+$/.test(id)) return sendJson(400, { ok: false, error: 'A numeric Anikoto series id is required.' });
+        if (!/^\d+$/.test(id)) return sendJson(400, { ok: false, error: 'A numeric Anikoto series id is required.' });
         const result = await cachedAnikotoJson(`https://anikotoapi.site/series/${id}`, 10 * 60 * 1000);
         return sendJson(200, result);
       }
 
       if (action === 'resolve') {
-        if (!/^\\d+$/.test(ani) && !/^\\d+$/.test(mal)) {
+        if (!/^\d+$/.test(ani) && !/^\d+$/.test(mal)) {
           return sendJson(400, { ok: false, error: 'A numeric AniList or MAL id is required.' });
         }
 
