@@ -3841,3 +3841,120 @@ input:checked + .slider-round:before {
   font-weight: 700;
   color: #fff;
 }
+
+/* Refined episode drawer and notification inbox */
+.ep-drawer-header {
+  padding: 18px 20px 14px;
+}
+.ep-drawer-header-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ep-drawer-count {
+  color: #9298a8;
+  font-size: 11px;
+  font-weight: 600;
+}
+.ep-drawer-item {
+  border-radius: 12px;
+  padding: 9px;
+  gap: 12px;
+  background: rgba(255,255,255,.035);
+}
+.ep-drawer-item.active {
+  border: 1px solid rgba(238,29,43,.75) !important;
+  box-shadow: inset 0 0 0 1px rgba(238,29,43,.12);
+}
+.ep-drawer-thumb {
+  width: 104px;
+  height: 62px;
+  border-radius: 8px;
+}
+.ep-drawer-title {
+  font-size: 13px;
+  line-height: 1.35;
+}
+.ep-drawer-empty {
+  padding: 28px 18px;
+  border: 1px dashed rgba(255,255,255,.12);
+  border-radius: 12px;
+  color: #9298a8;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.notif-list-container {
+  gap: 10px;
+  padding: 14px 0 22px;
+  max-height: 62vh;
+}
+.notif-item-native {
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(255,255,255,.055), rgba(255,255,255,.025));
+  border-color: rgba(255,255,255,.075);
+}
+.notif-item-native.unread {
+  border-left: 2px solid #ee1d2b;
+  background: linear-gradient(110deg, rgba(238,29,43,.11), rgba(255,255,255,.025) 72%);
+}
+.notif-item-thumb {
+  width: 54px;
+  height: 72px;
+  border-radius: 9px;
+  object-fit: cover;
+}
+.notif-item-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 1px 0;
+}
+.notif-item-meta {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.notif-kind-pill {
+  color: #ff7b83;
+  background: rgba(238,29,43,.12);
+  border: 1px solid rgba(238,29,43,.2);
+  border-radius: 5px;
+  padding: 3px 6px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .55px;
+}
+.notif-item-title {
+  font-size: 13px;
+  line-height: 1.35;
+  white-space: normal;
+  overflow: visible;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.notif-item-msg {
+  font-size: 11.5px;
+  line-height: 1.45;
+  white-space: normal;
+  overflow: visible;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.notif-unread-label {
+  color: #ff858b;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .6px;
+}
+.notif-item-arrow {
+  align-self: center;
+}
